@@ -37,11 +37,16 @@ export default StyleSheet.create({
     marginBottom: 15,
     elevation: 3,
   },
-
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
   name: {
     fontSize: 18,
     fontWeight: '700',
-    marginBottom: 10,
+    // marginBottom: 10,
   },
 
   buttonRow: {
@@ -73,10 +78,56 @@ export default StyleSheet.create({
     fontWeight: '600',
   },
   footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    // padding: 15,
     paddingBottom: 15,
-    paddingHorizontal: 20,
+    // paddingHorizontal: 20,
     backgroundColor: '#FFF',
     // borderTopWidth: 1,
     // borderColor: '#E0E0E0',
+  },
+
+  footerButton: {
+    flex: 1,
+    marginHorizontal: 5,
+  },
+
+  nameRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+
+  delete: {
+    color: 'red',
+    fontWeight: '600',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 60,
+  },
+
+  emptyText: {
+    fontSize: 18,
+    color: '#999',
+    fontWeight: '500',
+  },
+
+  separator: {
+    height: 12,
+  },
+
+  listFooter: {
+    paddingVertical: 20,
+    alignItems: 'center',
+  },
+
+  footerText: {
+    color: '#777',
+    fontSize: 14,
   },
 });

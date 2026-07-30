@@ -12,9 +12,12 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { database } from '../../database';
 import styles from './styles';
 import CustomButton from '../../components/CustomButton/CustomButton';
+import { Alert } from 'react-native';
+import Toast from '../../components/ToastMessage/ToastMessage';
 
 const Dashboard = () => {
     const [employees, setEmployees] = useState([]);
+    const [refreshing, setRefreshing] = useState(false);
     const navigation = useNavigation<any>();
 
     const getEmployees = async () => {
@@ -39,6 +42,121 @@ const Dashboard = () => {
         });
     };
 
+    const handleDeleteEmployee = (employee) => {
+        Alert.alert(
+            'Delete Employee',
+            `Delete ${employee.name}?`,
+            [
+                {
+                    text: 'Cancel',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await database.write(async () => {
+                                await employee.destroyPermanently();
+                            });
+
+                            setEmployees(prev =>
+                                prev.filter(emp => emp.id !== employee.id)
+                            );
+
+                            Toast.success(
+                                'Success',
+                                'Employee Deleted'
+                            );
+
+                            getEmployees();
+                        } catch (error) {
+                            console.log(error);
+                        }
+                    },
+                },
+            ],
+        );
+    };
+
+    const handleDeleteAll = () => {
+        Alert.alert(
+            'Delete All',
+            'Are you sure you want to delete all employees?',
+            [
+                {
+                    text: 'Cancel',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            const employees = await database
+                                .get('employees')
+                                .query()
+                                .fetch();
+
+                            await database.write(async () => {
+                                for (const employee of employees) {
+                                    await employee.destroyPermanently();
+                                }
+                            });
+
+                            setEmployees([]);
+
+                            Toast.success(
+                                'Success',
+                                'All Employees Deleted'
+                            );
+
+                            getEmployees();
+                        } catch (error) {
+                            console.log(error);
+                        }
+                    },
+                },
+            ],
+        );
+    };
+
+    const renderEmptyComponent = () => (
+        <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>
+                No Employees Found
+            </Text>
+        </View>
+    );
+
+    const onRefresh = async () => {
+        setRefreshing(true);
+
+        try {
+            await getEmployees();
+            Toast.success('Success', 'Employees refreshed');
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setRefreshing(false);
+        }
+    };
+
+    const renderFooter = () => (
+        <View style={styles.listFooter}>
+            <Text style={styles.footerText}>
+                No more employees to load...
+            </Text>
+        </View>
+    );
+
+    const handleEndReached = () => {
+        if (employees.length > 0) {
+            console.log('Reached End');
+            Toast.info('End', "You've seen all employees");
+        }
+    };
+
 
     const handleAttendance = employee => {
         console.log('Attendance', employee);
@@ -46,7 +164,13 @@ const Dashboard = () => {
 
     const renderItem = ({ item }) => (
         <View style={styles.card}>
-            <Text style={styles.name}>{item.name}</Text>
+            <View style={styles.cardHeader}>
+                <Text style={styles.name}>{item.name}</Text>
+
+                <TouchableOpacity onPress={() => handleDeleteEmployee(item)}>
+                    <Text style={styles.delete}>Delete</Text>
+                </TouchableOpacity>
+            </View>
 
             <Text>Employee Id : {item.employeeId}</Text>
             <Text>Email : {item.email}</Text>
@@ -98,16 +222,29 @@ const Dashboard = () => {
                 keyExtractor={item => item.id}
                 renderItem={renderItem}
                 contentContainerStyle={styles.list}
+                ListEmptyComponent={renderEmptyComponent}
+                onRefresh={onRefresh}
+                refreshing={refreshing}
+                ListFooterComponent={employees.length > 0 ? renderFooter : null}
+                onEndReached={handleEndReached}
+                onEndReachedThreshold={0.3}
+                showsVerticalScrollIndicator={false}
             />
             <View style={styles.footer}>
                 <CustomButton
                     title="Add Employee"
+                    style={[styles.footerButton, { backgroundColor: 'blue' }]}
                     onPress={() =>
                         navigation.navigate('Employee', {
-                             isEdit: false,
-                             fromDashboard: true,
+                            isEdit: false,
+                            fromDashboard: true,
                         })
                     }
+                />
+                <CustomButton
+                    title="Delete All"
+                    style={[styles.footerButton, { backgroundColor: 'red' }]}
+                    onPress={handleDeleteAll}
                 />
             </View>
 
