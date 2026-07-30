@@ -18,6 +18,25 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
+  footer: {
+    marginTop: 20,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  footerText: {
+    fontSize: 15,
+    color: 'grey',
+  },
+
+  loginText: {
+    marginLeft: 5,
+    fontSize: 15,
+    fontWeight: '700',
+    color: 'blue',
+  },
+
 });
 
 export default styles;

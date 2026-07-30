@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import {
   Text,
   ScrollView,
+  View,
+  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import styles from './styles';
 import CustomTextInput from '../../components/CustomTextInput/CustomTextInput';
 import CustomButton from '../../components/CustomButton/CustomButton';
 import Toast from '../../components/ToastMessage/ToastMessage';
+import { useNavigation } from '@react-navigation/native';
 
 const RegisterEmployee = () => {
   const [employeeId, setEmployeeId] = useState('');
@@ -17,6 +20,8 @@ const RegisterEmployee = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [officeLocation, setOfficeLocation] = useState('');
+
+  const navigation = useNavigation();
 
     const validateForm = () => {
         if (!employeeId || !name || !email || !mobile || !password || !confirmPassword || !officeLocation) {
@@ -109,10 +114,23 @@ const RegisterEmployee = () => {
               />
 
               <CustomButton
-                  title="Register Employee"
+                  title="Sign Up"
                   onPress={handleRegister}>
               </CustomButton>
-              
+
+              <View style={styles.footer}>
+                  <Text style={styles.footerText}>
+                      Already have an account?
+                  </Text>
+
+                  <TouchableOpacity
+                      onPress={() => navigation.replace('Login')}>
+                      <Text style={styles.loginText}>
+                          Login
+                      </Text>
+                  </TouchableOpacity>
+              </View>
+
           </ScrollView>
       </SafeAreaView>
   );
