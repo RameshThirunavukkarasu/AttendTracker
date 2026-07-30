@@ -61,6 +61,7 @@ const RegisterEmployee = () => {
             'Success',
             'Employee registered successfully.'
         );
+        navigation.replace('Login');
     };
 
   return (

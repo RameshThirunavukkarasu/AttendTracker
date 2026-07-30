@@ -6,19 +6,27 @@ import RegisterEmployee from '../screens/RegisterEmployee/RegisterEmployee';
 import { database } from '../database';
 import { useNavigation } from '@react-navigation/native';
 import { ActivityIndicator, View } from 'react-native';
+import DashboardScreen from '../screens/Dashboard/Dashboard';
+import { LOGGEDIN_KEY } from '../utils/LoggedInKey';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Stack = createNativeStackNavigator();
 
 function RootNavigator() {
-  const [initialRoute, setInitialRoute] = useState<'Login' | 'Employee' | null>(null);
+  const [initialRoute, setInitialRoute] = useState<'Login' | 'Employee'| 'Dashboard' | null>(null);
   const navigation = useNavigation();
 
-  const checkEmployeeExists = async () => {
+  const checkEmployeeExistsorLoggedIn = async () => {
     const employees = await database
       .get('employees')
       .query()
       .fetch();
-      console.log('Existing Employees:', employees.length);
+    console.log('Existing Employees:', employees);
+    const isLoggedIn = await AsyncStorage.getItem(LOGGEDIN_KEY.IS_LOGGED_IN);
+    if (isLoggedIn === 'true') {
+      setInitialRoute('Dashboard');
+      return;
+    }
     if (employees.length > 0) {
       setInitialRoute('Login');
     } else {
@@ -27,10 +35,9 @@ function RootNavigator() {
   };
   
   useEffect(() => {
-    checkEmployeeExists();
+    checkEmployeeExistsorLoggedIn();
   }, [navigation]);
 
-  console.log('Initial Route:', initialRoute);
   return (
     !initialRoute ? <View
       style={{
@@ -48,6 +55,10 @@ function RootNavigator() {
         <Stack.Screen
           name="Employee"
           component={RegisterEmployee}
+        />
+        <Stack.Screen
+          name="Dashboard"
+          component={DashboardScreen}
         />
       </Stack.Navigator>
 

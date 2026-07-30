@@ -22,6 +22,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#000000',
   },
+ eyeContainer: {
+    position: 'absolute',
+    top: 15,
+    right: 15,
+  },
+
+  eyeText: {
+    color: '#007AFF',
+    fontWeight: '600',
+    fontSize: 14,
+  },
 });
 
 export default styles;
