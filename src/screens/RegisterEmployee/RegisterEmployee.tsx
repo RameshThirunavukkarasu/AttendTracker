@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Text,
   ScrollView,
@@ -11,6 +11,7 @@ import CustomTextInput from '../../components/CustomTextInput/CustomTextInput';
 import CustomButton from '../../components/CustomButton/CustomButton';
 import Toast from '../../components/ToastMessage/ToastMessage';
 import { useNavigation } from '@react-navigation/native';
+import { database } from '../../database';
 
 const RegisterEmployee = () => {
   const [employeeId, setEmployeeId] = useState('');
@@ -41,19 +42,21 @@ const RegisterEmployee = () => {
         return true;
     };
 
-    const handleRegister = () => {
+    const handleRegister = async () => {
         if (!validateForm()) {
             return;
         }
-        const employee = {
-            employeeId,
-            name,
-            email,
-            mobile,
-            password,
-            officeLocation,
-        };
-        console.log("'Employee Details'", employee);
+        await database.write(async () => {
+            await database.get('employees').create((emp: any) => {
+                emp.employeeId = employeeId;
+                emp.name = name;
+                emp.email = email;
+                emp.mobile = mobile;
+                emp.password = password;
+                emp.officeLocation = officeLocation;
+            });
+
+        });
         Toast.success(
             'Success',
             'Employee registered successfully.'
