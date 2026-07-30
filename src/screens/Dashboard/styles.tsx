@@ -1,18 +1,19 @@
 import { StyleSheet } from 'react-native';
 
-const styles = StyleSheet.create({
+export default StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#F5F5F5',
   },
 
   header: {
     height: 60,
-    paddingHorizontal: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
+    paddingHorizontal: 20,
+    backgroundColor: '#FFF',
+    elevation: 3,
   },
 
   title: {
@@ -21,16 +22,54 @@ const styles = StyleSheet.create({
   },
 
   logout: {
-    color: 'blue',
-    fontSize: 16,
+    color: 'red',
     fontWeight: '600',
   },
 
-  content: {
+  list: {
+    padding: 15,
+  },
+
+  card: {
+    backgroundColor: '#FFF',
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 15,
+    elevation: 3,
+  },
+
+  name: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 10,
+  },
+
+  buttonRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 15,
+  },
+
+  editButton: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: '#2196F3',
+    padding: 12,
+    borderRadius: 8,
     alignItems: 'center',
+    marginRight: 8,
+  },
+
+  attendanceButton: {
+    flex: 1,
+    backgroundColor: '#4CAF50',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+
+  buttonText: {
+    color: '#FFF',
+    fontWeight: '600',
   },
 });
-
-export default styles;

@@ -23,6 +23,7 @@ const CustomTextInput = ({ label, style,secureTextEntry, ...props }: Props) => {
         {...props}
         style={[styles.input, style]}
         placeholderTextColor="grey"
+        secureTextEntry={hidePassword}
       />
      {secureTextEntry && (
         <TouchableOpacity
