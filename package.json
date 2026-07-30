@@ -25,6 +25,7 @@
     "react-native-permissions": "^5.6.1",
     "react-native-safe-area-context": "^5.8.0",
     "react-native-screens": "^4.26.2",
+    "react-native-toast-message": "^2.4.0",
     "react-native-uuid": "^2.0.4"
   },
   "devDependencies": {
