@@ -72,4 +72,11 @@ export default StyleSheet.create({
     color: '#FFF',
     fontWeight: '600',
   },
+  footer: {
+    paddingBottom: 15,
+    paddingHorizontal: 20,
+    backgroundColor: '#FFF',
+    // borderTopWidth: 1,
+    // borderColor: '#E0E0E0',
+  },
 });
