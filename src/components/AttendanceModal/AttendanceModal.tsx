@@ -15,6 +15,7 @@ interface Props {
   onClose: () => void;
   onBiometric: () => void;
   onManual: (password: string) => void;
+  action: 'CHECK_IN' | 'CHECK_OUT';
 }
 
 const AttendanceModal = ({
@@ -22,6 +23,7 @@ const AttendanceModal = ({
   onClose,
   onBiometric,
   onManual,
+  action
 }: Props) => {
   const [password, setPassword] = useState('');
   return (
@@ -51,18 +53,31 @@ const AttendanceModal = ({
             value={password}
             onChangeText={setPassword}
           />
+          <View style={styles.footer}>
 
-          <CustomButton
-            title="Mark Attendance"
-            onPress={() => onManual(password)}
-          />
-
-          <CustomButton
-            style={{ backgroundColor: 'red', marginTop: 10 }}
-            title="Cancel"
-            onPress={onClose}
-          />
-
+            <CustomButton
+              style={[styles.footerButton, { backgroundColor: 'red' }]}
+              title="Cancel"
+              onPress={() => {
+                setPassword('');
+                onClose();
+              }}
+            />
+            <CustomButton
+              title={action === 'CHECK_IN' ? 'Check In' : 'Check Out'}
+              style={[
+                styles.footerButton,
+                {
+                  backgroundColor:
+                    action === 'CHECK_IN' ? 'green' : 'red',
+                },
+              ]}
+              onPress={() => {
+                setPassword('');
+                onManual(password);
+              }}
+            />
+          </View>
 
         </View>
       </View>

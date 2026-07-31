@@ -1,4 +1,4 @@
-import { schemaMigrations } from '@nozbe/watermelondb/Schema/migrations';
+import { schemaMigrations, createTable } from '@nozbe/watermelondb/Schema/migrations';
 
 export default schemaMigrations({
   migrations: [
@@ -31,6 +31,46 @@ export default schemaMigrations({
             },
           ],
         },
+      ],
+    },
+    {
+      toVersion: 5,
+      steps: [
+        createTable({
+          name: 'attendance',
+          columns: [
+            {
+              name: 'employee_id',
+              type: 'string',
+            },
+            {
+              name: 'status',
+              type: 'string',
+            },
+            {
+              name: 'latitude',
+              type: 'string',
+            },
+            {
+              name: 'longitude',
+              type: 'string',
+            },
+            {
+              name: 'check_in',
+              type: 'number',
+              isOptional: true,
+            },
+            {
+              name: 'check_out',
+              type: 'number',
+              isOptional: true,
+            },
+            {
+              name: 'created_at',
+              type: 'number',
+            },
+          ],
+        }),
       ],
     },
   ],

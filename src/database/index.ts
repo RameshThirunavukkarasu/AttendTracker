@@ -6,6 +6,7 @@ import { schema } from './schema';
 import migrations from './migrations';
 
 import Employee from './models/Employee';
+import Attendance from './models/Attendance';
 
 const adapter = new SQLiteAdapter({
   schema,
@@ -14,6 +15,6 @@ const adapter = new SQLiteAdapter({
 
 export const database = new Database({
   adapter,
+  modelClasses: [Employee,Attendance],
 
-  modelClasses: [Employee],
 });
