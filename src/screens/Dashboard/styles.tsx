@@ -142,4 +142,9 @@ export default StyleSheet.create({
     zIndex: 999,
     elevation: 10, 
   },
+  headerButtons:{
+    flexDirection:'row',
+    justifyContent:'space-between',
+    alignItems:'center'
+  }
 });

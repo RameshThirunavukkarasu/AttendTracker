@@ -460,10 +460,15 @@ const Dashboard = () => {
             )}
             <View style={styles.header}>
                 <Text style={styles.title}>Dashboard</Text>
+                <View style={styles.headerButtons}>
+                <TouchableOpacity onPress={() => navigation.navigate('Attendance')}>
+                    <Text style={[styles.logout,{color: 'blue',paddingHorizontal:20}]}>View</Text>
+                </TouchableOpacity>
 
                 <TouchableOpacity onPress={handleLogout}>
                     <Text style={styles.logout}>Sign Out</Text>
                 </TouchableOpacity>
+                </View>
             </View>
 
             <FlatList

@@ -9,6 +9,7 @@ import { ActivityIndicator, View } from 'react-native';
 import DashboardScreen from '../screens/Dashboard/Dashboard';
 import { LOGGEDIN_KEY } from '../utils/LoggedInKey';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import AttendanceScreen from '../screens/Attendance/Attendance'
 
 const Stack = createNativeStackNavigator();
 
@@ -59,6 +60,10 @@ function RootNavigator() {
         <Stack.Screen
           name="Dashboard"
           component={DashboardScreen}
+        />
+        <Stack.Screen
+          name="Attendance"
+          component={AttendanceScreen}
         />
       </Stack.Navigator>
 
