@@ -36,6 +36,30 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: 'blue',
   },
+  locationContainer: {
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    borderRadius: 10,
+    paddingTop: 26,
+    paddingHorizontal: 10,
+    marginBottom: 15,
+    position: 'relative',
+    backgroundColor: 'transparent',
+  },
+
+
+  getLocationButton: {
+    position: 'absolute',
+    top: 10,
+    right: 12,
+    zIndex: 1,
+  },
+
+  getLocationText: {
+    color: '#007AFF',
+    fontSize: 13,
+    fontWeight: '600',
+  },
 
 });
 

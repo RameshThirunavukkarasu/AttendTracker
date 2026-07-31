@@ -4,6 +4,8 @@ import {
     ScrollView,
     View,
     TouchableOpacity,
+    PermissionsAndroid, 
+    Platform 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import styles from './styles';
@@ -16,14 +18,13 @@ import { useRoute } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LOGGEDIN_KEY } from '../../utils/LoggedInKey';
 import { Q } from '@nozbe/watermelondb';
-
-
-
+import Geolocation from 'react-native-geolocation-service';
 
 const RegisterEmployee = () => {
     const route = useRoute();
     const { employee, isEdit, fromDashboard } = route.params || {};
     console.log('Route Params:', route.params);
+
     const [employeeId, setEmployeeId] = useState(employee?.employeeId ?? '');
     const [name, setName] = useState(employee?.name ?? '');
     const [email, setEmail] = useState(employee?.email ?? '');
@@ -32,6 +33,9 @@ const RegisterEmployee = () => {
     const [confirmPassword, setConfirmPassword] = useState(employee?.password ?? '');
     const [officeLocation, setOfficeLocation] = useState(employee?.officeLocation ?? '');
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [latitude, setLatitude] = useState(employee?.officeLatitude ?? '');
+    const [longitude, setLongitude] = useState(employee?.officeLongitude ?? '');
+    const [radius, setRadius] = useState(employee?.officeRadius ?? '');
 
     const navigation = useNavigation();
 
@@ -99,7 +103,7 @@ const RegisterEmployee = () => {
             return;
         }
 
-        const isUnique = await validateUniqueFields(employee.id);
+        const isUnique = await validateUniqueFields(employee?.id);
 
         if (!isUnique) {
             return;
@@ -114,6 +118,9 @@ const RegisterEmployee = () => {
                     emp.mobile = mobile;
                     emp.password = password;
                     emp.officeLocation = officeLocation;
+                    emp.officeLatitude = latitude;
+                    emp.officeLongitude = longitude;
+                    emp.officeRadius = radius;
                 });
             });
 
@@ -146,6 +153,9 @@ const RegisterEmployee = () => {
                     emp.mobile = mobile;
                     emp.password = password;
                     emp.officeLocation = officeLocation;
+                    emp.officeLatitude = latitude;
+                    emp.officeLongitude = longitude;
+                    emp.officeRadius = radius;
                 });
             });
 
@@ -186,19 +196,66 @@ const RegisterEmployee = () => {
         }
     };
 
+    const requestLocationPermission = async () => {
+        if (Platform.OS === 'android') {
+            const granted = await PermissionsAndroid.request(
+                PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+                {
+                    title: 'Location Permission',
+                    message:
+                        'Attend Tracker needs your location to mark attendance.',
+                    buttonPositive: 'Allow',
+                    buttonNegative: 'Deny',
+                },
+            );
+
+            console.log('Permission Result:', granted);
+
+            return granted === PermissionsAndroid.RESULTS.GRANTED;
+        }
+
+        return true;
+    };
+
+    const handleGetLocation = async () => {
+        const granted = await requestLocationPermission();
+
+        if (!granted) {
+            Toast.error('Permission', 'Location permission denied');
+            return;
+        }
+
+        Geolocation.getCurrentPosition(
+            position => {
+                setLatitude(position.coords.latitude.toString());
+                setLongitude(position.coords.longitude.toString());
+
+                Toast.success('Success', 'Location fetched');
+            },
+            error => {
+                console.log(error);
+                Toast.error('Error', 'Unable to fetch location');
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 10000,
+            },
+        );
+    };
+
     useEffect(() => {
         checkLoginStatus();
     }, []);
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
+            <Text style={styles.heading}>
+                {(fromDashboard && !isEdit) ? 'Add Employee' : (fromDashboard && isEdit) ? 'Update Employee' : 'Employee Registration'}
+            </Text>
             <ScrollView
                 style={styles.container}
                 contentContainerStyle={styles.content}>
-                <Text style={styles.heading}>
-                    {(fromDashboard && !isEdit) ? 'Add Employee' : (fromDashboard && isEdit) ? 'Update Employee' : 'Employee Registration'}
-                </Text>
-
                 <CustomTextInput
                     placeholder="Employee ID"
                     value={employeeId}
@@ -245,7 +302,38 @@ const RegisterEmployee = () => {
                     onChangeText={setOfficeLocation}
                 />
 
-                <CustomButton
+                <View style={styles.locationContainer}>
+                    <TouchableOpacity
+                        style={styles.getLocationButton}
+                        onPress={handleGetLocation}>
+                        <Text style={styles.getLocationText}>Get Location</Text>
+                    </TouchableOpacity>
+
+                    <View style={{ flex: 1,paddingTop: 10 }}>
+                        <CustomTextInput
+                            placeholder="Latitude"
+                            keyboardType="numeric"
+                            value={latitude}
+                            onChangeText={setLatitude}
+                        />
+                        <CustomTextInput
+                            placeholder="Longitude"
+                            keyboardType="numeric"
+                            value={longitude}
+                            onChangeText={setLongitude}
+                        />
+                    </View>
+                </View>
+
+                <CustomTextInput
+                    placeholder="Office Radius (Meters)"
+                    keyboardType="numeric"
+                    value={radius}
+                    onChangeText={setRadius}
+                />
+            </ScrollView>
+            <View style={{marginBottom: 20, paddingHorizontal: 20}}>
+            <CustomButton
                     title={(fromDashboard && !isEdit) ? 'Add Employee' : (fromDashboard && isEdit) ? 'Update Employee' : 'Sign Up'}
                     onPress={handleSubmit}>
                 </CustomButton>
@@ -264,8 +352,7 @@ const RegisterEmployee = () => {
                         </TouchableOpacity>
                     </View>
                 }
-
-            </ScrollView>
+            </View>
         </SafeAreaView>
     );
 };

@@ -22,6 +22,15 @@ export default class Employee extends Model {
   @field('office_location')
   officeLocation!: string;
 
+  @field('office_latitude')
+  officeLatitude!: string;
+
+  @field('office_longitude')
+  officeLongitude!: string;   
+
   @readonly
   @date("createdAt")createdAt!: Date;
+  
+  @readonly
+  @date("updatedAt")updatedAt!: Date;
 }

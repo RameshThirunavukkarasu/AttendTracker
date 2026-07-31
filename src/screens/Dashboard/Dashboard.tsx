@@ -189,6 +189,9 @@ const Dashboard = () => {
             <Text>Email : {item.email}</Text>
             <Text>Mobile : {item.mobile}</Text>
             <Text>Office : {item.officeLocation}</Text>
+            <Text>Latitude : {item.officeLatitude}</Text>
+            <Text>Longitude : {item.officeLongitude}</Text>
+            <Text>Radius : {item.officeRadius}</Text>
 
             <View style={styles.buttonRow}>
                 <TouchableOpacity
