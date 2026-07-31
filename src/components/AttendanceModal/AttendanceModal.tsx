@@ -13,9 +13,10 @@ import styles from './styles';
 interface Props {
   visible: boolean;
   onClose: () => void;
-  onBiometric: () => void;
   onManual: (password: string) => void;
   action: 'CHECK_IN' | 'CHECK_OUT';
+  onBiometric:(type:'FACE'|'FINGERPRINT')=>void;
+
 }
 
 const AttendanceModal = ({
@@ -41,8 +42,13 @@ const AttendanceModal = ({
           </Text>
 
           <CustomButton
-            title="Face ID / Fingerprint"
-            onPress={onBiometric}
+            title="Face ID"
+            onPress={() => onBiometric('FACE')}
+          />
+
+          <CustomButton
+            title="Fingerprint"
+            onPress={() => onBiometric('FINGERPRINT')}
           />
 
           <Text style={styles.or}>OR</Text>

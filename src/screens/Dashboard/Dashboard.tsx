@@ -21,6 +21,7 @@ import Geolocation from 'react-native-geolocation-service';
 import { getDistance } from 'geolib';
 import AttendanceModal from '../../components/AttendanceModal/AttendanceModal';
 import { Q } from '@nozbe/watermelondb';
+import { authenticateBiometric } from '../../utils/biometricAuth';
 
 const Dashboard = () => {
     const [employees, setEmployees] = useState([]);
@@ -323,6 +324,48 @@ const Dashboard = () => {
         }
     };
 
+    const handleBiometricAttendance = async (
+        type: 'FACE' | 'FINGERPRINT'
+    ) => {
+        const result = await authenticateBiometric();
+
+        if (!result.success) {
+            Toast.error(
+                'Authentication',
+                'Authentication Failed'
+            );
+            return;
+        }
+
+        if (type === 'FACE' &&
+            result.biometryType !== 'FaceID') {
+            Toast.error(
+                'Authentication',
+                'Face ID not available'
+            );
+            return;
+        }
+
+        if (type === 'FINGERPRINT' &&
+            result.biometryType === 'FaceID') {
+            Toast.error(
+                'Authentication',
+                'Fingerprint not available'
+            );
+            return;
+        }
+
+        setShowAttendanceModal(false);
+
+        if (attendanceAction === 'CHECK_IN') {
+            await saveAttendance(selectedEmployee);
+        } else {
+            await checkOutEmployee(selectedEmployee);
+        }
+
+        await getEmployees();
+    }
+
     const handleManualAttendance = async (password: string) => {
         console.log('Manual Attendance Password:', password);
            if (password !== selectedEmployee.password) {
@@ -457,7 +500,7 @@ const Dashboard = () => {
                 visible={showAttendanceModal}
                 action={attendanceAction}
                 onClose={() => setShowAttendanceModal(false)}
-                // onBiometric={handleBiometricAttendance}
+                onBiometric={handleBiometricAttendance}
                 onManual={handleManualAttendance}
             />
 
