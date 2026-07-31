@@ -14,6 +14,7 @@ import styles from './styles';
 import CustomButton from '../../components/CustomButton/CustomButton';
 import { Alert } from 'react-native';
 import Toast from '../../components/ToastMessage/ToastMessage';
+import { LOGGEDIN_KEY } from '../../utils/LoggedInKey';
 
 const Dashboard = () => {
     const [employees, setEmployees] = useState([]);
@@ -34,12 +35,24 @@ const Dashboard = () => {
     };
 
     const handleLogout = async () => {
-        await AsyncStorage.removeItem('IS_LOGGED_IN');
+    try {
+        await AsyncStorage.removeItem(LOGGEDIN_KEY.IS_LOGGED_IN);
+
+        const employees = await database
+        .get('employees')
+        .query()
+        .fetch();
+
+        const initialRoute =
+        employees.length > 0 ? 'Login' : 'Employee';
 
         navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
+        index: 0,
+        routes: [{ name: initialRoute }],
         });
+    } catch (error) {
+        console.log(error);
+    }
     };
 
     const handleDeleteEmployee = (employee) => {
