@@ -21,7 +21,10 @@ import Geolocation from 'react-native-geolocation-service';
 import { getDistance } from 'geolib';
 import AttendanceModal from '../../components/AttendanceModal/AttendanceModal';
 import { Q } from '@nozbe/watermelondb';
-import { authenticateBiometric } from '../../utils/biometricAuth';
+import {
+    authenticateBiometric,
+    supportsFaceAuthentication,
+} from '../../utils/biometricAuth';
 
 const Dashboard = () => {
     const [employees, setEmployees] = useState([]);
@@ -338,7 +341,7 @@ const Dashboard = () => {
         }
 
         if (type === 'FACE' &&
-            result.biometryType !== 'FaceID') {
+            !supportsFaceAuthentication(result.biometryType)) {
             Toast.error(
                 'Authentication',
                 'Face ID not available'

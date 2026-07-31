@@ -1,8 +1,17 @@
-import ReactNativeBiometrics from 'react-native-biometrics';
+import ReactNativeBiometrics, {
+    BiometryTypes,
+    type BiometryType,
+} from 'react-native-biometrics';
 
 const rnBiometrics = new ReactNativeBiometrics();
 
-export const authenticateBiometric = async () => {
+export type BiometricAuthenticationResult = {
+    success: boolean;
+    biometryType?: BiometryType;
+    message?: string;
+};
+
+export const authenticateBiometric = async (): Promise<BiometricAuthenticationResult> => {
     try {
         const { available, biometryType } =
             await rnBiometrics.isSensorAvailable();
@@ -26,7 +35,13 @@ export const authenticateBiometric = async () => {
     } catch (e) {
         return {
             success: false,
-            message: e.message,
+            message: e instanceof Error ? e.message : 'Authentication failed',
         };
     }
 };
+
+// Android exposes every enrolled biometric as the generic `Biometrics` type.
+// A face scan on Android therefore cannot be identified as `FaceID`.
+export const supportsFaceAuthentication = (biometryType?: BiometryType) =>
+    biometryType === BiometryTypes.FaceID ||
+    biometryType === BiometryTypes.Biometrics;
