@@ -1,28 +1,26 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import {PermissionsAndroid, Platform} from 'react-native';
+import {check,request,PERMISSIONS,RESULTS,} from 'react-native-permissions';
 
 const requestLocationPermission = async (): Promise<boolean> => {
   if (Platform.OS === 'android') {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: 'Location Permission',
-          message:
-            'Attend Tracker needs your location to mark attendance.',
-          buttonPositive: 'Allow',
-          buttonNegative: 'Deny',
-          buttonNeutral: 'Ask Me Later',
-        },
-      );
+    const granted = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    );
 
-      return granted === PermissionsAndroid.RESULTS.GRANTED;
-    } catch (error) {
-      console.log('Location Permission Error:', error);
-      return false;
-    }
+    return granted === PermissionsAndroid.RESULTS.GRANTED;
   }
 
-  return true;
+  const permission = PERMISSIONS.IOS.LOCATION_WHEN_IN_USE;
+
+  const status = await check(permission);
+
+  if (status === RESULTS.GRANTED) {
+    return true;
+  }
+
+  const result = await request(permission);
+
+  return result === RESULTS.GRANTED;
 };
 
 export default requestLocationPermission;
