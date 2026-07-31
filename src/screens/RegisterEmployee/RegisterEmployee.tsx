@@ -19,6 +19,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LOGGEDIN_KEY } from '../../utils/LoggedInKey';
 import { Q } from '@nozbe/watermelondb';
 import Geolocation from 'react-native-geolocation-service';
+import { ActivityIndicator } from 'react-native';
+
 
 const RegisterEmployee = () => {
     const route = useRoute();
@@ -36,12 +38,13 @@ const RegisterEmployee = () => {
     const [latitude, setLatitude] = useState(employee?.officeLatitude ?? '');
     const [longitude, setLongitude] = useState(employee?.officeLongitude ?? '');
     const [radius, setRadius] = useState(employee?.officeRadius ?? '');
+    const [loader, setLoader] = useState(false);
 
     const navigation = useNavigation();
 
 
     const validateForm = () => {
-        if (!employeeId || !name || !email || !mobile || !password || !confirmPassword || !officeLocation) {
+        if (!employeeId || !name || !email || !mobile || !password || !confirmPassword || !officeLocation || !latitude || !longitude || !radius) {
             Toast.error(
                 'Error',
                 'Please fill all the fields.'
@@ -224,16 +227,17 @@ const RegisterEmployee = () => {
             Toast.error('Permission', 'Location permission denied');
             return;
         }
-
+        setLoader(true);
         Geolocation.getCurrentPosition(
             position => {
                 setLatitude(position.coords.latitude.toString());
                 setLongitude(position.coords.longitude.toString());
-
+                setLoader(false);
                 Toast.success('Success', 'Location fetched');
             },
             error => {
                 console.log(error);
+                setLoader(false);
                 Toast.error('Error', 'Unable to fetch location');
             },
             {
@@ -250,6 +254,11 @@ const RegisterEmployee = () => {
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
+            {loader && (
+                <View style={styles.loaderContainer}>
+                    <ActivityIndicator size="large" color="blue" />
+                </View>
+            )}
             <Text style={styles.heading}>
                 {(fromDashboard && !isEdit) ? 'Add Employee' : (fromDashboard && isEdit) ? 'Update Employee' : 'Employee Registration'}
             </Text>
@@ -280,20 +289,6 @@ const RegisterEmployee = () => {
                     keyboardType="phone-pad"
                     value={mobile}
                     onChangeText={setMobile}
-                />
-
-                <CustomTextInput
-                    placeholder="Password"
-                    secureTextEntry
-                    value={password}
-                    onChangeText={setPassword}
-                />
-
-                <CustomTextInput
-                    placeholder="Confirm Password"
-                    secureTextEntry
-                    value={confirmPassword}
-                    onChangeText={setConfirmPassword}
                 />
 
                 <CustomTextInput
@@ -330,6 +325,20 @@ const RegisterEmployee = () => {
                     keyboardType="numeric"
                     value={radius}
                     onChangeText={setRadius}
+                />
+
+                <CustomTextInput
+                    placeholder="Password"
+                    secureTextEntry
+                    value={password}
+                    onChangeText={setPassword}
+                />  
+
+                <CustomTextInput
+                    placeholder="Confirm Password"
+                    secureTextEntry
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
                 />
             </ScrollView>
             <View style={{marginBottom: 20, paddingHorizontal: 20}}>

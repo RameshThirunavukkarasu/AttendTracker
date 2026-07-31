@@ -57,7 +57,7 @@ export default StyleSheet.create({
 
   editButton: {
     flex: 1,
-    backgroundColor: '#2196F3',
+    backgroundColor: 'blue',
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
@@ -66,7 +66,7 @@ export default StyleSheet.create({
 
   attendanceButton: {
     flex: 1,
-    backgroundColor: '#4CAF50',
+    backgroundColor: 'green',
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',

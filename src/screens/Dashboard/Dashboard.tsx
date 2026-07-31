@@ -184,13 +184,18 @@ const Dashboard = () => {
                     <Text style={styles.delete}>Delete</Text>
                 </TouchableOpacity>
             </View>
-
-            <Text>Employee Id : {item.employeeId}</Text>
-            <Text>Email : {item.email}</Text>
-            <Text>Mobile : {item.mobile}</Text>
-            <Text>Office : {item.officeLocation}</Text>
-            <Text>Latitude : {item.officeLatitude}</Text>
-            <Text>Longitude : {item.officeLongitude}</Text>
+            <View style={[styles.cardHeader, { marginBottom: 1 }]}>
+                <Text>Employee Id : {item.employeeId}</Text>
+                <Text>Email : {item.email}</Text>
+            </View>
+            <View style={[styles.cardHeader, { marginBottom: 1 }]}>
+                <Text>Mobile : {item.mobile}</Text>
+                <Text>Office : {item.officeLocation}</Text>
+            </View>
+            <View style={[styles.cardHeader, { marginBottom: 1 }]}>
+                <Text>Latitude : {item.officeLatitude}</Text>
+                <Text>Longitude : {item.officeLongitude}</Text>
+            </View>
             <Text>Radius : {item.officeRadius}</Text>
 
             <View style={styles.buttonRow}>
