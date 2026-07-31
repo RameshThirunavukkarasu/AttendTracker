@@ -4,6 +4,7 @@ import {
     Text,
     FlatList,
     TouchableOpacity,
+    ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -15,11 +16,19 @@ import CustomButton from '../../components/CustomButton/CustomButton';
 import { Alert } from 'react-native';
 import Toast from '../../components/ToastMessage/ToastMessage';
 import { LOGGEDIN_KEY } from '../../utils/LoggedInKey';
+import requestLocationPermission from '../../utils/requestLocationPermisson';
+import Geolocation from 'react-native-geolocation-service';
+import { getDistance } from 'geolib';
+import AttendanceModal from '../../components/AttendanceModal/AttendanceModal';
 
 const Dashboard = () => {
     const [employees, setEmployees] = useState([]);
     const [refreshing, setRefreshing] = useState(false);
+    const [loader, setLoader] = useState(false);
+    const [showAttendanceModal, setShowAttendanceModal] = useState(false);
+    const [selectedEmployee, setSelectedEmployee] = useState(null);
     const navigation = useNavigation<any>();
+    
 
     const getEmployees = async () => {
         try {
@@ -170,10 +179,82 @@ const Dashboard = () => {
         }
     };
 
+    const validateAttendance = async (
+        employee,
+        currentLocation,
+    ) => {
+        const distance = getDistance(
+            {
+                latitude: currentLocation.latitude,
+                longitude: currentLocation.longitude,
+            },
+            {
+                latitude: Number(employee.officeLatitude),
+                longitude: Number(employee.officeLongitude),
+            },
+        );
 
-    const handleAttendance = employee => {
-        console.log('Attendance', employee);
+        console.log(
+            'Distance:',
+            distance,
+            'Office:',
+            employee.officeLatitude,
+            employee.officeLongitude,
+            employee.officeRadius,
+        );
+
+        if (distance > Number(employee.officeRadius)) {
+            Toast.error(
+                'Attendance',
+                `Outside office`,
+            );
+            return;
+        }
+         Toast.success(
+                'Attendance',
+                `Inside office`,
+            );
+        setSelectedEmployee(employee);
+        setShowAttendanceModal(true);
     };
+
+    const handleAttendance = async employee => {
+        setLoader(true);
+
+        const granted = await requestLocationPermission();
+
+        if (!granted) {
+            setLoader(false);
+            Toast.error('Permission', 'Location permission denied');
+            return;
+        }
+        Geolocation.getCurrentPosition(
+            async position => {
+                await validateAttendance(employee, position.coords);
+                setLoader(false);
+            },
+            error => {
+                setLoader(false);
+                Toast.error('Location', 'Unable to fetch location');
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+            },
+        );
+    };
+
+    const handleManualAttendance = async (password: string) => {
+        console.log('Manual Attendance Password:', password);
+  if (password !== selectedEmployee?.password) {
+    Toast.error('Error', 'Incorrect Password');
+    return;
+  }
+
+  setShowAttendanceModal(false);
+
+//   saveAttendance(selectedEmployee);
+};
 
     const renderItem = ({ item }) => (
         <View style={styles.card}>
@@ -229,7 +310,11 @@ const Dashboard = () => {
 
     return (
         <SafeAreaView style={styles.container}>
-
+            {loader && (
+                <View style={styles.loaderContainer}>
+                    <ActivityIndicator size="large" color="blue" />
+                </View>
+            )}
             <View style={styles.header}>
                 <Text style={styles.title}>Dashboard</Text>
 
@@ -268,6 +353,12 @@ const Dashboard = () => {
                     onPress={handleDeleteAll}
                 />
             </View>
+            <AttendanceModal
+                visible={showAttendanceModal}
+                onClose={() => setShowAttendanceModal(false)}
+                onBiometric={() => {console.log('Biometric Attendance');}}
+                onManual={handleManualAttendance}
+            />
 
         </SafeAreaView>
     );

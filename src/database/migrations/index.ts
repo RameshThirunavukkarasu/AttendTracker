@@ -3,7 +3,7 @@ import { schemaMigrations } from '@nozbe/watermelondb/Schema/migrations';
 export default schemaMigrations({
   migrations: [
     {
-      toVersion: 3,
+      toVersion: 4,
       steps: [
         {
           type: 'add_columns',
@@ -25,6 +25,10 @@ export default schemaMigrations({
               name: 'office_longitude',
               type: 'string',
             },  
+            {
+              name: 'office_radius',
+              type: 'string',
+            },
           ],
         },
       ],

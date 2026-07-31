@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 export const schema = appSchema({
-  version: 3,
+  version: 4,
 
   tables: [
     tableSchema({
@@ -38,6 +38,10 @@ export const schema = appSchema({
         },
         {
           name: 'office_longitude',
+          type: 'string',
+        },
+        {
+          name: 'office_radius',
           type: 'string',
         },
         {

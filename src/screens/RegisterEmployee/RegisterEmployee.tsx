@@ -20,6 +20,7 @@ import { LOGGEDIN_KEY } from '../../utils/LoggedInKey';
 import { Q } from '@nozbe/watermelondb';
 import Geolocation from 'react-native-geolocation-service';
 import { ActivityIndicator } from 'react-native';
+import requestLocationPermission from '../../utils/requestLocationPermisson';
 
 
 const RegisterEmployee = () => {
@@ -197,27 +198,6 @@ const RegisterEmployee = () => {
         } catch (error) {
             console.log(error);
         }
-    };
-
-    const requestLocationPermission = async () => {
-        if (Platform.OS === 'android') {
-            const granted = await PermissionsAndroid.request(
-                PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-                {
-                    title: 'Location Permission',
-                    message:
-                        'Attend Tracker needs your location to mark attendance.',
-                    buttonPositive: 'Allow',
-                    buttonNegative: 'Deny',
-                },
-            );
-
-            console.log('Permission Result:', granted);
-
-            return granted === PermissionsAndroid.RESULTS.GRANTED;
-        }
-
-        return true;
     };
 
     const handleGetLocation = async () => {

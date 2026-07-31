@@ -28,6 +28,9 @@ export default class Employee extends Model {
   @field('office_longitude')
   officeLongitude!: string;   
 
+  @field('office_radius')
+  officeRadius!: string;
+
   @readonly
   @date("createdAt")createdAt!: Date;
   
