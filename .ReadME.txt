@@ -1,0 +1,100 @@
+#AttendTracker
+
+A React Native app for employee attendance management with secure authentication, location verification, and offline-first local database support using WatermelonDB.
+
+#Employee CRUD
+    Add Employee
+    Edit Employee
+    Delete Employee
+    Delete All Employees
+    Employee List
+    CheckId details
+
+
+#Attendance
+    Check In
+    Check Out
+    Separate Checked-In & Checked-Out tabs
+
+
+#Authentication
+    Fingerprint Authentication
+    Face ID Authentication
+    Manual Password Authentication
+
+
+#Location Validation
+    Current GPS Location
+    Office Radius Verification
+    Distance Calculation using Geolib
+    Attendance allowed only inside office radius
+
+
+#Screens
+    Login
+    Employee Registration
+    Dashboard
+    Attendance Authentication Modal
+    Attendance History
+    Checked In List
+    Checked Out List
+
+
+#Application Flow
+ 
+        #App Launch
+        On application startup, the app checks whether a login session exists in AsyncStorage. If a valid login flag/token is found: User is navigated directly to the Dashboard. Otherwise: The app checks whether any employees are registered in the local database.
+    
+        #First Time Usage
+        If no employees are registered: Splash -> Employee Registration
+    
+        #Existing Employees
+        If one or more employees already exist: Splash -> Login Screen
+    
+        #Session Persistence
+        Once logged in: Login state is saved in AsyncStorage. Until the user signs out, reopening the app always opens Dashboard.
+    
+        #Employee Registration & Editing
+        Employee creation and editing are handled using a single reusable screen. The screen behavior is controlled using navigation props: isEdit = false, Register a new employee. isEdit = true, Edit an existing employee's details.
+    
+        #Dashboard
+        The Dashboard displays all registered employees.
+        Available actions:
+        
+            Edit Employee
+            Delete Employee
+            Check In / Check Out
+            View Attendance
+            Delete All Employees
+            Sign Out
+        
+        #Attendance Flow
+        When the user taps Check In: Tap Check In -> Get Current Location -> Calculate Distance -> Inside Office Radius? -> Outside Office Radius
+        
+        If the employee is outside the configured office radius: Attendance is blocked. Error message: Outside Office
+        
+        Inside Office Radius: If the employee is within the allowed radius: Attendance Authentication Modal is displayed.
+        
+        The user can authenticate using:
+        
+            Fingerprint
+            Face ID
+            Manual Password
+        
+        #Check Out Flow
+        If the employee is already checked in: Tap Check Out -> Authentication Modal -> Authenticate -> Check Out
+    
+        #Attendance Screen
+        The Attendance screen contains two tabs:
+            Checked InDisplays employees who: Have checked in, Have not checked out yet
+            Checked OutDisplays employees who: Have completed both Check In and Check Out
+        
+        #Sign Out
+        When the user signs out: AsyncStorage login flag is removed. Employees are still available.
+        Navigation: Dashboard -> Sign Out -> Login Screen
+    
+        #Delete All Employees
+        Selecting Delete All: Removes every employee from WatermelonDB. Clears all employee records.
+        After signing out: Dashboard -> Delete All -> Sign Out -> Employee Registration 
+        (Since no employees remain, the app automatically returns to the registration flow)
+    
